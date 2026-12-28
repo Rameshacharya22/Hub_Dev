@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Uses the app's font, so text widths match a real device.
 Future<void> loadPublicSans() async {
-  final loader = FontLoader('Public Sans');
+  final loader = FontLoader('PublicSans');
   for (final weight in ['Regular', 'SemiBold', 'Bold']) {
     loader.addFont(rootBundle.load('assets/fonts/PublicSans-$weight.ttf'));
   }

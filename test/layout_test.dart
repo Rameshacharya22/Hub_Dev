@@ -81,9 +81,10 @@ final _screens = <String, Widget Function(AppState)>{
   'demo controls': (_) => const DemoControlsScreen(),
 };
 
+// Keeps the solid test font on purpose. Its glyphs are wider than Public Sans,
+// and they show the exact text colour to the contrast check, which would
+// otherwise sample blurred edges of thin letters.
 void main() {
-  setUpAll(loadPublicSans);
-
   Future<void> show(
     WidgetTester tester,
     Widget Function(AppState) build, {
