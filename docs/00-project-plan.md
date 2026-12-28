@@ -32,7 +32,8 @@ forms, visits, help, legal information, and uploads. Admin V1 includes employee,
 site, roster, attendance, timesheet, incident, hazard, task, log/form, leave,
 communication, and reporting management.
 
-Patrols, SOS, lone-worker protection, NFC checkpoints, client portals, analytics,
+Patrols and SOS are in the Figma prototype and are built as demos. Lone-worker
+protection, NFC checkpoints, client portals, analytics,
 payroll integrations, and other future capabilities are not included unless
 approved as V1 requirements.
 
@@ -66,7 +67,7 @@ Each feature is delivered as a small vertical slice:
 The order of work is set out in the build plan below. HUB Admin and the shared
 backend stay in the long-term scope and are not part of this mobile build.
 
-## Build plan (proposed, awaiting approval)
+## Build plan
 
 Sources: the project brief, the Figma pages Final Screens, Style Guide and Dev
 Notes, and the existing code in this repository.
@@ -76,9 +77,9 @@ Notes, and the existing code in this repository.
 Keep and extend: the feature-first folder layout, `HubApp`, the shared auth
 widgets, form validation, and the widget tests.
 
-Correct before adding features:
+Corrected in phase 0:
 
-| Item | Now | Figma |
+| Item | Before | Figma, now used |
 |---|---|---|
 | Primary action colour | `#00565A` | `#004B50` |
 | Emergency colour | missing | `#7A0916` |
@@ -95,14 +96,19 @@ Correct before adding features:
   page header, bottom navigation, confirm dialog, toast).
 - `lib/features/<domain>`: `domain` (models and rules), `data` (repository
   interface and demo implementation), `presentation` (screens).
-- Screens depend on repository interfaces, so a real backend can replace the
-  demo data without rewriting the screens.
-- State uses Flutter's built-in `ChangeNotifier`; navigation uses `Navigator`
-  with a five-tab shell. No state or routing package is needed at this size.
-- The app works from in-memory sample data and says so. It never claims that a
-  real SOS, report or attendance record was sent to a server.
+- `lib/app_state.dart` owns one `ChangeNotifier` controller per feature. Each
+  controller holds in-memory sample records and the rules for changing them.
+- `DeviceServices` (clock, network, location, QR) and `AuthRepository` are
+  interfaces with demo implementations. The other controllers would need a data
+  layer before a backend could be connected.
+- Navigation is a five-tab shell in which each tab keeps its own history.
+- The app says that it uses sample data. It never claims that a real SOS, report
+  or attendance record was sent to a server.
 
 ### Phases
+
+Phases 0 to 4 and 6 are built and covered by automated tests. In phase 5, the
+layout, text size and accessibility checks are automated.
 
 | Phase | Deliverable | Figma | Done when |
 |---|---|---|---|
@@ -114,8 +120,6 @@ Correct before adding features:
 | 5 | Hardening: small and large screens, large text, accessibility, emulator run | all | No overflow; all checks pass on an Android emulator |
 | 6 | If time allows: messages, notifications, timesheets, leave, then sites, logs, forms, visits, profile | M03, M05-M07 | Same standard as the phases above |
 
-Until its phase is built, a More item opens a plain "Not available yet" screen.
-
 ### Rules that need unit tests
 
 - Check-in needs a matching shift, permission, a connection, and a position
@@ -126,15 +130,22 @@ Until its phase is built, a More item opens a plain "Not available yet" screen.
 - Starting a patrol clears earlier results; a missed checkpoint needs a reason.
 - A task cannot be completed while checklist items remain.
 
-### Design conflicts and proposed resolution
+### Design conflicts and resolution
 
-| Conflict in Figma | Proposed resolution |
+| Conflict in Figma | Resolution |
 |---|---|
 | Two sign-in designs: M01 and the later, unlinked M13 | Use M13, which puts the password toggle inside the field |
 | Home opens Tuesday's shift, but check-in is for Monday's | Open the shift that was actually selected |
 | Attendance is called both "Sign in" and "Check in" | Use "Check in/out" for shifts and "Sign in/out" for the account |
 | Two reference styles: `INC0248` and `INC-1042` | Use the hyphenated style throughout |
 | Demo-only buttons such as "Try an incorrect password" | Leave out; reach those states through real input |
+| The shift offer is on Friday 27 Nov, when a shift is already rostered | Moved to Saturday 28 Nov |
+
+### Not built
+
+- The "Reset link expired" and "Session expired" states.
+- Real location, camera, file upload, push notifications and storage. Data is
+  lost when the app closes.
 
 ## First slice: employee sign-in and password recovery
 
@@ -150,8 +161,8 @@ The first implementation contains:
   teal primary actions.
 - The “Need access?” guidance to use the employee-profile email and contact a
   site supervisor if no invitation was received.
-- Explicit unavailable states because no authentication or recovery API has
-  been approved or connected.
+- A demo sign-in, labelled "Demo version" on the screen, because no
+  authentication or recovery API has been approved or connected.
 
 Acceptance criteria:
 
@@ -160,11 +171,10 @@ Acceptance criteria:
 - Empty or malformed email and an empty password are rejected before submit.
 - Password visibility is user-controlled and has an accessible label.
 - Password recovery can be opened and returned from without losing app state.
-- A valid form never reports success or sends credentials until a real,
-  approved backend integration exists.
-- No sample password, access token, or production credential is embedded.
+- Only the labelled demo account can sign in. Nothing is sent over the network.
+- The demo account is fictional. No production credential or token is embedded.
 - Widget tests cover the sign-in view, validation, password visibility,
-  navigation, and the unconfigured-authentication state.
+  navigation, a wrong password, and a successful demo sign-in.
 
 ## Security and quality guardrails
 
@@ -181,10 +191,6 @@ Acceptance criteria:
 
 ## Open decisions
 
-- Demo sign-in: the current rule is that a valid form never reports success
-  without a backend. Phase 1 needs approval for a clearly labelled demo mode.
-- Location and QR: simulated inputs with real validation rules (proposed), or
-  the device GPS and camera.
 - Supabase or custom NestJS + PostgreSQL backend.
 - Authentication API, session/token lifecycle, and secure client storage.
 - Organization onboarding and account invitation flows.
